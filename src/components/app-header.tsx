@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 
 import type { ServerState } from "@/api/types"
+import { AddMagnet } from "@/components/add-magnet"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -24,15 +25,18 @@ export function AppHeader({
   view,
   onViewChange,
   serverState,
+  onAdded,
   onLogout,
 }: {
   view: View
   onViewChange: (view: View) => void
   serverState: ServerState
+  /** Called after adding a torrent from a magnet link. */
+  onAdded: () => void
   onLogout: () => void
 }) {
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-4 border-b bg-background px-4 py-2">
+    <header className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-2 sm:gap-4">
       {/* Icons only on phones, where the labels would not fit. */}
       <Tabs value={view} onValueChange={(value) => onViewChange(value as View)}>
         <TabsList>
@@ -46,6 +50,7 @@ export function AppHeader({
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      <AddMagnet onAdded={onAdded} />
       <div className="ml-auto flex gap-3 text-sm text-muted-foreground tabular-nums">
         <span className="flex items-center gap-1">
           <ArrowDown className="size-4" />

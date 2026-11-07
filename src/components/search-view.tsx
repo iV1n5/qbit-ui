@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { LoaderCircle } from "lucide-react"
 
 import { getSearchPlugins } from "@/api/client"
-import type { SearchResult } from "@/api/types"
 import { AddTorrentDialog } from "@/components/add-torrent-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,6 +20,8 @@ import {
   resultSite,
   resultSize,
   resultSummary,
+  sourceOfResult,
+  type TorrentSource,
 } from "@/lib/search"
 
 /**
@@ -31,7 +32,7 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
   const search = useSearch()
   const [pluginsEnabled, setPluginsEnabled] = useState<boolean>()
   // The selection outlives the dialog, so that it closes with its content.
-  const [selected, setSelected] = useState<SearchResult>()
+  const [selected, setSelected] = useState<TorrentSource>()
   const [dialogOpen, setDialogOpen] = useState(false)
 
   // Results only get appended, so their index is a stable key.
@@ -57,8 +58,8 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
     if (pattern.trim()) void search.start(pattern.trim())
   }
 
-  function select(result: SearchResult) {
-    setSelected(result)
+  function select(source: TorrentSource) {
+    setSelected(source)
     setDialogOpen(true)
   }
 
@@ -117,7 +118,7 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => select(result)}
+                  onClick={() => select(sourceOfResult(result))}
                   className="flex w-full flex-col gap-1 px-4 py-3 text-left active:bg-muted"
                 >
                   <span className="line-clamp-2 text-sm wrap-anywhere">
@@ -147,7 +148,7 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
                   // The name is a button for the keyboard; its click bubbles here.
                   <TableRow
                     key={id}
-                    onClick={() => select(result)}
+                    onClick={() => select(sourceOfResult(result))}
                     className="cursor-pointer"
                   >
                     <TableCell className="w-full max-w-0">
@@ -178,7 +179,7 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
       )}
 
       <AddTorrentDialog
-        result={selected}
+        source={selected}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onAdded={() => {

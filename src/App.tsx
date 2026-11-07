@@ -51,12 +51,18 @@ function App() {
     logout().then(restart, restart)
   }
 
+  function handleAdded() {
+    setView("downloads")
+    pollNow()
+  }
+
   return (
     <>
       <AppHeader
         view={view}
         onViewChange={changeView}
         serverState={serverState}
+        onAdded={handleAdded}
         onLogout={handleLogout}
       />
       {error && (
@@ -77,12 +83,7 @@ function App() {
         )}
         {searchOpened && (
           <div hidden={view !== "search"}>
-            <SearchView
-              onAdded={() => {
-                setView("downloads")
-                pollNow()
-              }}
-            />
+            <SearchView onAdded={handleAdded} />
           </div>
         )}
       </main>

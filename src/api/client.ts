@@ -113,23 +113,23 @@ export async function deleteTorrent(hash: string, deleteFiles: boolean) {
 }
 
 /**
- * Adds a search result, as the official WebUI does: `engine` lets
- * qBittorrent download a .torrent URL through the plugin that found it, and
- * autoTMM makes the category's folder apply. `filePriorities`, one per file
- * in index order, only once fetchMetadata has the files (else 400).
+ * Adds a search result or a magnet link, as the official WebUI does: `engine`
+ * lets qBittorrent download a .torrent URL through the plugin that found it,
+ * and autoTMM makes the category's folder apply. `filePriorities`, one per
+ * file in index order, only once fetchMetadata has the files (else 400).
  * 409: nothing was added (e.g. the torrent is already there).
  */
 export async function addTorrent(
   url: string,
-  engine: string,
+  engine: string | undefined,
   category: string,
   filePriorities?: number[]
 ) {
   await post("torrents/add", {
     urls: url,
-    downloader: engine,
     category,
     autoTMM: "true",
+    ...(engine && { downloader: engine }),
     ...(filePriorities && { filePriorities: filePriorities.join(",") }),
   })
 }
@@ -139,8 +139,11 @@ export async function addTorrent(
  * from peers, so it may take a while, or never come: `pending` (HTTP 202)
  * means ask again.
  */
-export async function fetchMetadata(source: string, engine: string) {
-  const res = await post("torrents/fetchMetadata", { source, downloader: engine })
+export async function fetchMetadata(source: string, engine?: string) {
+  const res = await post("torrents/fetchMetadata", {
+    source,
+    ...(engine && { downloader: engine }),
+  })
   return {
     pending: res.status === 202,
     metadata: (await res.json()) as TorrentMetadata,

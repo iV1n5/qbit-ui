@@ -7,10 +7,12 @@ import { NORMAL, type FileItem } from "@/lib/files"
 const RETRY_MS = 1000
 
 /**
- * The files of a torrent about to be added. `files` stays undefined while
- * qBittorrent gets them (from the peers, for a magnet), which may never end.
+ * The name and files of a torrent about to be added. They stay undefined
+ * while qBittorrent gets them (from the peers, for a magnet), which may
+ * never end.
  */
-export function useTorrentMetadata(source: string, engine: string) {
+export function useTorrentMetadata(source: string, engine?: string) {
+  const [name, setName] = useState<string>()
   const [files, setFiles] = useState<FileItem[]>()
   const [error, setError] = useState<string | null>(null)
 
@@ -26,6 +28,7 @@ export function useTorrentMetadata(source: string, engine: string) {
           timer = setTimeout(load, RETRY_MS)
           return
         }
+        setName(metadata.info.name)
         setFiles(
           (metadata.info.files ?? []).map((f, index) => ({
             index,
@@ -47,5 +50,5 @@ export function useTorrentMetadata(source: string, engine: string) {
     }
   }, [source, engine])
 
-  return { files, error }
+  return { name, files, error }
 }

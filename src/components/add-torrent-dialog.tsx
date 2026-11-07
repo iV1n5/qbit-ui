@@ -8,7 +8,7 @@ import {
   getCategories,
   getDefaultSavePath,
 } from "@/api/client"
-import type { Category, SearchResult } from "@/api/types"
+import type { Category } from "@/api/types"
 import { FileList } from "@/components/file-list"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,7 +26,7 @@ import { toast } from "@/components/ui/toast"
 import { useTorrentMetadata } from "@/hooks/use-torrent-metadata"
 import { SKIP } from "@/lib/files"
 import { formatBytes } from "@/lib/format"
-import { resultSummary } from "@/lib/search"
+import type { TorrentSource } from "@/lib/search"
 
 interface SaveTargets {
   categories: Record<string, Category>
@@ -37,43 +37,45 @@ interface SaveTargets {
 const LAST_CATEGORY_KEY = "qbit-ui:last-category"
 
 /**
- * Confirms adding a search result: category, the folder it will end up in,
- * and which files to download once qBittorrent has the file list.
+ * Confirms adding a search result or a magnet link: category, the folder it
+ * will end up in, and which files to download once qBittorrent has the list.
  */
 export function AddTorrentDialog({
-  result,
+  source,
   open,
   onOpenChange,
   onAdded,
 }: {
   /** Kept while the dialog closes, so it fades out with its content. */
-  result: SearchResult | undefined
+  source: TorrentSource | undefined
   open: boolean
   onOpenChange: (open: boolean) => void
   onAdded: () => void
 }) {
   return (
-    <Dialog open={open && result !== undefined} onOpenChange={onOpenChange}>
+    <Dialog open={open && source !== undefined} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         {/* Mounted at each opening: fresh categories, last category used. */}
-        {result && (
-          <AddTorrentForm key={result.fileUrl} result={result} onAdded={onAdded} />
+        {source && (
+          <AddTorrentForm key={source.url} source={source} onAdded={onAdded} />
         )}
       </DialogContent>
     </Dialog>
   )
 }
 
-function AddTorrentForm({
-  result,
+/** The dialog's content, to mount inside a dialog (and with a `key` per source). */
+export function AddTorrentForm({
+  source,
   onAdded,
 }: {
-  result: SearchResult
+  source: TorrentSource
   onAdded: () => void
 }) {
   const [category, setCategory] = useState(readLastCategory)
   const [targets, setTargets] = useState<SaveTargets>()
-  const metadata = useTorrentMetadata(result.fileUrl, result.engineName)
+  const metadata = useTorrentMetadata(source.url, source.engine)
+  const name = source.name ?? metadata.name ?? "Magnet link"
   // The user's choices, over the priorities qBittorrent proposes.
   const [priorities, setPriorities] = useState<Record<number, number>>({})
   const [busy, setBusy] = useState(false)
@@ -102,14 +104,18 @@ function AddTorrentForm({
     setBusy(true)
     try {
       await addTorrent(
-        result.fileUrl,
-        result.engineName,
+        source.url,
+        source.engine,
         chosen,
+        // Only if changed: for a torrent it already has, qBittorrent would
+        // answer that with a 400 instead of the 409 explained below.
         // Files come in index order, as filePriorities wants them.
-        files?.map((f) => f.priority)
+        Object.keys(priorities).length > 0
+          ? files?.map((f) => f.priority)
+          : undefined
       )
       writeLastCategory(chosen)
-      toast.add({ type: "success", title: "Added", description: result.fileName })
+      toast.add({ type: "success", title: "Added", description: name })
       onAdded()
     } catch (err) {
       toast.add({
@@ -128,8 +134,8 @@ function AddTorrentForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="wrap-anywhere">{result.fileName}</DialogTitle>
-        <DialogDescription>{resultSummary(result, true)}</DialogDescription>
+        <DialogTitle className="wrap-anywhere">{name}</DialogTitle>
+        {source.summary && <DialogDescription>{source.summary}</DialogDescription>}
       </DialogHeader>
 
       <div className="flex flex-col gap-2">

@@ -107,9 +107,23 @@ removed. Before the metadata arrives the list is empty, and says so.
 - If no plugin is enabled, say so and point to the official WebUI
   (Search → Search plugins).
 
+### Magnet links
+
+- A magnet button in the header, after the views, so it is there from both.
+- It reads the clipboard: with a magnet link in it, the dialog opens straight
+  on the confirmation (section 3).
+- Otherwise, the same dialog shows a focused field. Pasting a magnet link
+  moves on to the confirmation by itself; anything else gets "That is not a
+  magnet link."
+- The browser only has a clipboard API on https and localhost, so over the
+  plain http of the deployment it is always the field. For the same reason the
+  browser can't open `magnet:` links in this UI: registering a protocol
+  handler needs https too.
+
 ## 3. Add confirmation
 
-- Shows: name, size, seeders, source site.
+- Shows: name, size, seeders, source site. A magnet link has only a name: its
+  `dn`, or else the metadata's once it arrives, or else "Magnet link".
 - **Category picker** from `GET /api/v2/torrents/categories`
   (`{name: {name, savePath}}`), plus "No category". Under the picker show the
   resolved destination folder, as the official WebUI computes it: the
@@ -122,16 +136,19 @@ removed. Before the metadata arrives the list is empty, and says so.
   `downloader=<engineName>`, `category=<name>`, `autoTMM=true`, as the 5.3
   WebUI does. `downloader` makes qBittorrent fetch .torrent URLs through the
   plugin that found them (some sites need it); magnet links are added
-  directly. `autoTMM=true` is what makes the category's folder apply; without
+  directly, and a pasted one has no `downloader` at all. `autoTMM=true` is
+  what makes the category's folder apply; without
   it the torrent goes to the default save path. 409 means nothing was added
   (e.g. already in the list).
 - **Files**: on opening, `POST torrents/fetchMetadata` (`source=<fileUrl>`,
   `downloader=<engineName>`), asked again every second while it answers 202,
   as the official WebUI. Then the same file list as in the detail
-  (checkboxes and priorities), with "N of M files, size". The priorities go
-  to `torrents/add` as `filePriorities` (comma-separated, in file index
-  order). For a magnet the list comes from peers and may never arrive: Add
-  works without it (all files); with every file unticked it is disabled.
+  (checkboxes and priorities), with "N of M files, size". If changed, the
+  priorities go to `torrents/add` as `filePriorities` (comma-separated, in
+  file index order); left alone they are not sent, because for a torrent
+  already in the list qBittorrent would answer them with a 400 instead of the
+  409. For a magnet the list comes from peers and may never arrive: Add works
+  without it (all files); with every file unticked it is disabled.
 - After adding: toast "Added", go to Downloads.
 
 ## Non-goals
