@@ -14,6 +14,11 @@ export function isCompleted(state: TorrentState) {
   return state === "uploading" || state.includes("UP")
 }
 
+/** Done and settled: completed, and not being checked. */
+export function isFinished(state: TorrentState) {
+  return isCompleted(state) && state !== "checkingUP"
+}
+
 export function isErrored(state: TorrentState) {
   return state === "error" || state === "missingFiles"
 }
@@ -43,7 +48,7 @@ const COLORS = {
 export function stateColors(state: TorrentState) {
   if (isErrored(state)) return COLORS.error
   if (state === "downloading" || state === "forcedDL") return COLORS.downloading
-  if (isCompleted(state) && state !== "checkingUP") return COLORS.finished
+  if (isFinished(state)) return COLORS.finished
   if (state === "stoppedDL" || state === "unknown") return COLORS.stopped
   return COLORS.waiting
 }

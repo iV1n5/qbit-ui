@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   ArrowDown,
   ArrowUp,
@@ -27,6 +28,7 @@ export function AppHeader({
   serverState,
   onAdded,
   onLogout,
+  children,
 }: {
   view: View
   onViewChange: (view: View) => void
@@ -34,6 +36,8 @@ export function AppHeader({
   /** Called after adding a torrent from a magnet link. */
   onAdded: () => void
   onLogout: () => void
+  /** The current view's own buttons, after the magnet one. */
+  children?: ReactNode
 }) {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-2 sm:gap-4">
@@ -51,6 +55,7 @@ export function AppHeader({
         </TabsList>
       </Tabs>
       <AddMagnet onAdded={onAdded} />
+      {children}
       <div className="ml-auto flex gap-3 text-sm text-muted-foreground tabular-nums">
         <span className="flex items-center gap-1">
           <ArrowDown className="size-4" />

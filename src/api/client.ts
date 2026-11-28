@@ -108,8 +108,11 @@ export async function setFilePriority(
 }
 
 /** `deleteFiles`: also delete the downloaded data. */
-export async function deleteTorrent(hash: string, deleteFiles: boolean) {
-  await post("torrents/delete", { hashes: hash, deleteFiles: String(deleteFiles) })
+export async function deleteTorrents(hashes: string[], deleteFiles: boolean) {
+  await post("torrents/delete", {
+    hashes: hashes.join("|"),
+    deleteFiles: String(deleteFiles),
+  })
 }
 
 export interface AddOptions {

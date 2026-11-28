@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { deleteTorrent, errorMessage } from "@/api/client"
+import { deleteTorrents, errorMessage } from "@/api/client"
 import type { Torrent } from "@/api/types"
 import {
   AlertDialog,
@@ -41,7 +41,7 @@ export function DeleteTorrentDialog({
     const withFiles = deleteFiles
     handleOpenChange(false)
     try {
-      await deleteTorrent(torrent.hash, withFiles)
+      await deleteTorrents([torrent.hash], withFiles)
       onDeleted()
     } catch (err) {
       toast.add({

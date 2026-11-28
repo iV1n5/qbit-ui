@@ -4,6 +4,7 @@ import { logout } from "@/api/client"
 import { AppHeader, type View } from "@/components/app-header"
 import { Downloads } from "@/components/downloads"
 import { LoginForm } from "@/components/login-form"
+import { RemoveCompleted } from "@/components/remove-completed"
 import { SearchView } from "@/components/search-view"
 import {
   Card,
@@ -64,7 +65,11 @@ function App() {
         serverState={serverState}
         onAdded={handleAdded}
         onLogout={handleLogout}
-      />
+      >
+        {view === "downloads" && (
+          <RemoveCompleted torrents={torrents} onRemoved={pollNow} />
+        )}
+      </AppHeader>
       {error && (
         <p
           role="alert"

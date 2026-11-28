@@ -86,6 +86,15 @@ removed. Before the metadata arrives the list is empty, and says so.
   peers, ratio, popularity, category, state, and the actions. Sortable
   columns.
 - Click a row → side panel (from the right) with the same detail as mobile.
+- **Remove completed**: a broom button in the header, after the magnet one,
+  in the Downloads view only. It removes from the list every finished
+  torrent (the blue ones: a `*UP` state other than `checkingUP`):
+  `torrents/delete` with all their hashes. Torrents being checked or moved
+  and errored ones stay. It asks first, listing them with their full names,
+  with "Also delete the downloaded files" (off at every opening, like the
+  single Delete); what is listed is what goes, even if another one finishes
+  meanwhile. Disabled when there are none. Not on phones, to keep the
+  header light.
 - No category filter for now.
 
 ## 2. Search
