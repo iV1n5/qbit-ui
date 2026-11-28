@@ -43,6 +43,18 @@ export function splitPath(path: string) {
   return { folder: path.slice(0, Math.max(slash, 0)), file: path.slice(slash + 1) }
 }
 
+/** "Season 1/E01.MKV" → "mkv"; "" for "README" or ".nfo" (a hidden file). */
+export function fileType(path: string) {
+  const { file } = splitPath(path)
+  const dot = file.lastIndexOf(".")
+  return dot > 0 ? file.slice(dot + 1).toLowerCase() : ""
+}
+
+/** "1 file", "3 files". */
+export function countFiles(n: number) {
+  return n === 1 ? "1 file" : `${n} files`
+}
+
 const collator = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",

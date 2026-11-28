@@ -44,7 +44,10 @@ export function AddMagnet({ onAdded }: { onAdded: () => void }) {
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         {/* The field gets the focus on touch too: on a phone, one tap to paste. */}
-        <DialogContent className="sm:max-w-lg" initialFocus={field}>
+        <DialogContent
+          className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-lg"
+          initialFocus={field}
+        >
           {magnet ? (
             <AddTorrentForm
               key={magnet}

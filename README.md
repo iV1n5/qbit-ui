@@ -3,8 +3,9 @@
 A small, mobile-first web UI for [qBittorrent](https://www.qbittorrent.org/)
 5.x, made for everyday use from a phone: see how downloads are going, start,
 pause or delete them, choose which of their files to download, and add new
-ones to a category, from a search with qBittorrent's plugins or from a magnet
-link. Settings and everything else stay in the official WebUI.
+ones to a category (or a subfolder of it), from a search with qBittorrent's
+plugins (one result or several at once, choosing their files by type) or from
+a magnet link. Settings and everything else stay in the official WebUI.
 
 It is a personal project, built with React, TypeScript, Vite, Tailwind CSS and
 shadcn/ui. The UI talks to the qBittorrent WebAPI through a same-origin proxy:

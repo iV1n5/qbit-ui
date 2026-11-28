@@ -88,6 +88,22 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// qbit-ui: the part of a dialog that scrolls when it is too tall, between a
+// header and a footer that stay in view. Needs a flex-col DialogContent with a
+// max height.
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "-mx-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -146,6 +162,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

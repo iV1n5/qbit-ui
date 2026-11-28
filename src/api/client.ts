@@ -112,26 +112,45 @@ export async function deleteTorrent(hash: string, deleteFiles: boolean) {
   await post("torrents/delete", { hashes: hash, deleteFiles: String(deleteFiles) })
 }
 
+export interface AddOptions {
+  /** "" for none. */
+  category: string
+  /**
+   * An absolute folder, which turns automatic torrent management off, as in
+   * the official WebUI's manual mode. Without it, automatic management puts
+   * the torrent in its category's folder.
+   */
+  savePath?: string
+  /** One per file in index order, only once fetchMetadata has the files (else 400). */
+  filePriorities?: number[]
+}
+
 /**
  * Adds a search result or a magnet link, as the official WebUI does: `engine`
- * lets qBittorrent download a .torrent URL through the plugin that found it,
- * and autoTMM makes the category's folder apply. `filePriorities`, one per
- * file in index order, only once fetchMetadata has the files (else 400).
+ * lets qBittorrent download a .torrent URL through the plugin that found it.
  * 409: nothing was added (e.g. the torrent is already there).
  */
 export async function addTorrent(
   url: string,
   engine: string | undefined,
-  category: string,
-  filePriorities?: number[]
+  { category, savePath, filePriorities }: AddOptions
 ) {
   await post("torrents/add", {
     urls: url,
     category,
-    autoTMM: "true",
+    ...(savePath
+      ? { autoTMM: "false", savepath: savePath }
+      : { autoTMM: "true" }),
     ...(engine && { downloader: engine }),
     ...(filePriorities && { filePriorities: filePriorities.join(",") }),
   })
+}
+
+/** Why addTorrent failed, for the UI. */
+export function addErrorMessage(err: unknown) {
+  return err instanceof ApiError && err.status === 409
+    ? "qBittorrent refused it: it may already be in the list."
+    : errorMessage(err)
 }
 
 /**

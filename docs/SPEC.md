@@ -104,6 +104,10 @@ removed. Before the metadata arrives the list is empty, and says so.
 - Results list: name, size, seeders (sorted by seeders, descending).
   Desktop: also leechers and source site.
 - Tap a result → confirmation (section 3).
+- **Several at once**: a "Select" button, left of the result count, shows a
+  checkbox on every result; tapping a row then ticks it instead of opening
+  it. The same button becomes "Add N" (with Cancel beside it) and opens the
+  confirmation for all of them. A new search drops the selection.
 - If no plugin is enabled, say so and point to the official WebUI
   (Search → Search plugins).
 
@@ -130,8 +134,17 @@ removed. Before the metadata arrives the list is empty, and says so.
   default save path (`app/preferences` → `save_path`) without a category;
   the category's `savePath`; or, when that is empty, the default save path
   plus `/<category name>`.
+- **Subfolder** (optional), beside the category: a folder inside the
+  category's one, which qBittorrent creates ("Saved to" shows the result).
+  Folder names "." and ".." are refused. With a subfolder the add is sent as
+  the official WebUI's manual mode: `autoTMM=false` and `savepath=<the full
+  folder>`, still with the category. Such a torrent doesn't move if the
+  category's folder changes later. The category folder is computed as
+  qBittorrent 5.3 does: a relative `savePath` is inside the default save
+  path, and a subcategory without one ("Films/HD") is a subfolder of its
+  parent's folder.
 - Remember the last category used (localStorage is fine for this; it is a
-  convenience, not a credential).
+  convenience, not a credential). Not the subfolder.
 - "Add" → `POST /api/v2/torrents/add` with `urls=<fileUrl>`,
   `downloader=<engineName>`, `category=<name>`, `autoTMM=true`, as the 5.3
   WebUI does. `downloader` makes qBittorrent fetch .torrent URLs through the
@@ -150,6 +163,29 @@ removed. Before the metadata arrives the list is empty, and says so.
   409. For a magnet the list comes from peers and may never arrive: Add works
   without it (all files); with every file unticked it is disabled.
 - After adding: toast "Added", go to Downloads.
+
+### Several torrents
+
+- Title "Add N torrents", then the same category and subfolder for all.
+- **Files by type**: the files of every torrent together, grouped by
+  extension (".mkv", ".srt", ".nfo"…, "No extension"), the biggest group
+  first. Each group has a checkbox (all / none / some, shown as a dash) and
+  "N files · size"; opening it lists its files, each with its folder and
+  size and its own checkbox. No priorities here: a file is downloaded
+  (Normal, or what qBittorrent proposed) or not.
+- A choice made for a type also applies to file lists that arrive later, so
+  unticking ".nfo" before a slow list arrives still skips its .nfo files.
+  Changing a type's checkbox resets the choices made file by file in it.
+- File lists are fetched all at once, as for one torrent. Until a torrent's
+  list arrives it is added with all its files (said under the list).
+- **Torrents**: each one with "N of M files · size", "Fetching the file
+  list…", or "No file chosen: it won't be added" when all its files are
+  unticked. "Add N" counts only the torrents that will be added.
+- One `torrents/add` per torrent (each has its own `downloader` and
+  `filePriorities`, which qBittorrent accepts only for a single URL), all at
+  once. All added: toast "Added N torrents". Some failed: an error toast
+  "Added K of N torrents" naming the others and why. If at least one was
+  added, go to Downloads; otherwise stay in the dialog.
 
 ## Non-goals
 
