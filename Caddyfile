@@ -1,9 +1,14 @@
 # Production server, inside the Docker image: serves the built UI and forwards
 # /api/ to qBittorrent on the same origin, like the Vite dev proxy does.
-# QBT_URL (no trailing slash) comes from compose.yaml.
+# QBT_URL (no trailing slash) and QBIT_UI_SCHEME come from compose.yaml.
 #
-# The site address has no hostname: plain http, no automatic HTTPS.
-:80 {
+# The container listens on port 8457, with plain http (QBIT_UI_SCHEME=http,
+# the default) or with https (QBIT_UI_SCHEME=https) and a certificate of your
+# own, mounted in /certs. The site addresses have no hostname: no virtual
+# hosts, and never a certificate from an ACME CA.
+
+# The site, the same in both modes.
+(app) {
 	root * /srv
 	encode zstd gzip
 
@@ -12,7 +17,7 @@
 		# check here: refuse requests sent by pages of another origin.
 		@crossOrigin {
 			header Origin *
-			not header Origin http://{hostport}
+			not header Origin {scheme}://{hostport}
 		}
 		respond @crossOrigin "Cross-origin request blocked" 401
 
@@ -41,3 +46,37 @@
 		file_server
 	}
 }
+
+(http) {
+	http://:8457 {
+		import app
+	}
+}
+
+(https) {
+	# Global options, for this mode only.
+	{
+		servers :8457 {
+			# A plain http request on this port gets a redirect to https
+			# instead of an error: old bookmarks keep working.
+			listener_wrappers {
+				http_redirect
+				tls
+			}
+			# No HTTP/3: its UDP port is not published.
+			protocols h1 h2
+		}
+		# No extra listener on port 80 for redirects: it is not published.
+		auto_https disable_redirects
+	}
+
+	https://:8457 {
+		# cert.pem: the certificate followed by its intermediate CAs.
+		# key.pem: its private key, unencrypted.
+		tls /certs/cert.pem /certs/key.pem
+		import app
+	}
+}
+
+# Imports one of the two snippets above.
+import {$QBIT_UI_SCHEME:http}

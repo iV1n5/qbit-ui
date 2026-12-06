@@ -6,11 +6,17 @@ services:
     container_name: qbit-ui
     restart: unless-stopped
     ports:
-      - "${QBIT_UI_PORT:-8457}:80"
+      - "${QBIT_UI_PORT:-8457}:8457"
     environment:
       # qBittorrent as seen from this container. It runs in gluetun's network
       # namespace, so it is reached through gluetun's name on the network.
       QBT_URL: ${QBT_URL:-http://gluetun:8456}
+      # http, or https with the certificate in /certs (see README).
+      QBIT_UI_SCHEME: ${QBIT_UI_SCHEME:-http}
+    volumes:
+      # cert.pem and key.pem, read only in https mode. Kept out of git and of
+      # the image (.gitignore, .dockerignore).
+      - ${QBIT_UI_CERTS:-./certs}:/certs:ro
     networks:
       - qbittorrent
 

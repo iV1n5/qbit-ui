@@ -128,10 +128,10 @@ removed. Before the metadata arrives the list is empty, and says so.
 - Otherwise, the same dialog shows a focused field. Pasting a magnet link
   moves on to the confirmation by itself; anything else gets "That is not a
   magnet link."
-- The browser only has a clipboard API on https and localhost, so over the
-  plain http of the deployment it is always the field. For the same reason the
-  browser can't open `magnet:` links in this UI: registering a protocol
-  handler needs https too.
+- The browser only has a clipboard API on https and localhost, so over plain
+  http (the default deployment) it is always the field. Registering a handler
+  for `magnet:` links, so the browser opens them in this UI, needs https too;
+  not done yet.
 
 ## 3. Add confirmation
 

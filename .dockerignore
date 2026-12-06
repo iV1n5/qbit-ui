@@ -7,3 +7,4 @@ docs
 *.md
 .DS_Store
 .vscode
+certs

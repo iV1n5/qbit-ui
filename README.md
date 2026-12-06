@@ -42,8 +42,8 @@ category and files as a search result. Paste the link in the dialog and it
 moves on by itself.
 
 On https or localhost the UI reads the link from the clipboard, so there is
-nothing to paste. Over plain http, as in the deployment below, browsers give
-pages no access to the clipboard.
+nothing to paste. Over plain http, the default of the deployment below,
+browsers give pages no access to the clipboard.
 
 ## Development
 
@@ -77,16 +77,18 @@ VPN container.
 docker compose up -d --build
 ```
 
-The UI is then at `http://<host>:8457`, plain http. Run the same command again
-after updating the code.
+The UI is then at `http://<host>:8457`, plain http (see [HTTPS](#https) to
+change that). Run the same command again after updating the code.
 
 Optional settings, in a `.env` file next to `compose.yaml`:
 
-| Variable       | Default                   | Meaning                                    |
-| -------------- | ------------------------- | ------------------------------------------ |
-| `QBIT_UI_PORT` | `8457`                    | Port of the UI on the host                 |
-| `QBT_URL`      | `http://gluetun:8456`     | qBittorrent as seen from the container     |
-| `QBT_NETWORK`  | `qbittorrent-vpn_default` | Docker network shared with qBittorrent     |
+| Variable         | Default                   | Meaning                                |
+| ---------------- | ------------------------- | -------------------------------------- |
+| `QBIT_UI_PORT`   | `8457`                    | Port of the UI on the host             |
+| `QBT_URL`        | `http://gluetun:8456`     | qBittorrent as seen from the container |
+| `QBT_NETWORK`    | `qbittorrent-vpn_default` | Docker network shared with qBittorrent |
+| `QBIT_UI_SCHEME` | `http`                    | `https` to serve the UI over https     |
+| `QBIT_UI_CERTS`  | `./certs`                 | Directory with the certificate and key |
 
 `docker network ls` shows the network names.
 
@@ -94,3 +96,29 @@ If qBittorrent bypasses authentication for localhost clients, do not run this
 container in qBittorrent's network namespace (such as
 `network_mode: service:gluetun`): its requests would come from 127.0.0.1 and
 skip the login.
+
+### HTTPS
+
+With a certificate from a CA your devices trust (your own CA, for a LAN), the
+UI can be served over https on the same port, which also lets it read magnet
+links from the clipboard. Caddy never requests a certificate itself.
+
+1. Put two PEM files in `certs/` next to `compose.yaml` (or in the directory
+   named by `QBIT_UI_CERTS`). `certs/` is in `.gitignore` and `.dockerignore`.
+   - `cert.pem`: the certificate, followed by its intermediate CA
+     certificates, if any.
+   - `key.pem`: its private key, unencrypted (`chmod 600 certs/key.pem`).
+2. Add `QBIT_UI_SCHEME=https` to `.env`, then run
+   `docker compose up -d --build`.
+3. Open `https://<name>:8457`, with a name the certificate covers: a
+   certificate does not cover an IP address unless it lists it. Plain http
+   requests on the port are redirected to https.
+
+The certificate must meet Apple's rules, also for a private CA, or Safari
+rejects it: the name in the Subject Alternative Name, Extended Key Usage with
+server authentication, an RSA key of at least 2048 bits or an ECDSA key, a
+SHA-2 signature, and a validity of at most 825 days (398 days only applies to
+publicly trusted CAs). On an iPhone, the root CA also needs full trust in
+Settings → General → About → Certificate Trust Settings.
+
+On renewal, replace the two files and run `docker compose restart qbit-ui`.

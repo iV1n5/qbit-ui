@@ -48,8 +48,8 @@ Full functional spec: `docs/SPEC.md` (read it before implementing a feature).
   CSS-variable theming; an inline script in `index.html` toggles the `dark`
   class).
 - Installable on iPhone home screen (web app manifest + apple-touch-icon +
-  `apple-mobile-web-app-capable`). No service worker: the UI is served over
-  plain http on the LAN, where service workers do not run.
+  `apple-mobile-web-app-capable`). No service worker: by default the UI is
+  served over plain http on the LAN, where service workers do not run.
 - Icon: a magnet (magnet links) with tips in the state colors. In `public/`:
   `favicon.svg` is the rounded tile for tabs; `icon.svg` is the full-bleed
   square (smaller glyph, for iOS and maskable cropping) the PNGs come from:
@@ -127,9 +127,12 @@ against the owner's real qBittorrent instances: careful with destructive calls
 
 Docker (commands in README): `Dockerfile` builds `dist/` and serves it with
 Caddy, which proxies `/api/` to qBittorrent. `compose.yaml` publishes it on
-port 8457 (plain http, reached by IP or a local DNS name: no virtual hosts) and
-joins the Docker network of the compose project that runs qBittorrent behind
-gluetun (defaults: network `qbittorrent-vpn_default`, `gluetun:8456`).
+port 8457 (reached by IP or a local DNS name: no virtual hosts) and joins the
+Docker network of the compose project that runs qBittorrent behind gluetun
+(defaults: network `qbittorrent-vpn_default`, `gluetun:8456`). Plain http by
+default; with `QBIT_UI_SCHEME=https`, https on the same port with a
+certificate of the owner's own CA, mounted from `certs/` (never in git or in
+the image). Caddy never asks an ACME CA for certificates.
 
 Important: Caddy must NOT run inside gluetun's network namespace. qBittorrent
 may bypass authentication for clients on localhost (gluetun's port-forwarding
