@@ -1,6 +1,7 @@
 # Production server, inside the Docker image: serves the built UI and forwards
-# /api/ to qBittorrent on the same origin, like the Vite dev proxy does.
-# QBT_URL (no trailing slash) and QBIT_UI_SCHEME come from compose.yaml.
+# /api/ to qBittorrent on the same origin, like the Vite dev proxy does, and
+# /ai/titles to Gemini. QBT_URL (no trailing slash), QBIT_UI_SCHEME,
+# GEMINI_API_KEY and GEMINI_MODEL come from compose.yaml.
 #
 # The container listens on port 8457, with plain http (QBIT_UI_SCHEME=http,
 # the default) or with https (QBIT_UI_SCHEME=https) and a certificate of your
@@ -12,13 +13,15 @@
 	root * /srv
 	encode zstd gzip
 
+	# Requests sent by pages of another origin.
+	@crossOrigin {
+		header Origin *
+		not header Origin {scheme}://{hostport}
+	}
+
 	handle /api/* {
 		# Rewriting Origin (below) blinds qBittorrent's CSRF check, so do the
-		# check here: refuse requests sent by pages of another origin.
-		@crossOrigin {
-			header Origin *
-			not header Origin {scheme}://{hostport}
-		}
+		# check here.
 		respond @crossOrigin "Cross-origin request blocked" 401
 
 		reverse_proxy {$QBT_URL} {
@@ -30,6 +33,45 @@
 			# With "reverse proxy support" enabled, qBittorrent would compare
 			# Origin with X-Forwarded-Host instead of Host.
 			header_up -X-Forwarded-Host
+		}
+	}
+
+	# Clean titles of movies and TV shows (src/api/titles.ts): forwarded to
+	# Gemini with the API key, which never reaches the browser.
+	handle /ai/titles {
+		# route: in the order written.
+		route {
+			respond @crossOrigin "Cross-origin request blocked" 401
+
+			# Without a key the UI shows the release names.
+			@noKey expression `{env.GEMINI_API_KEY} == ""`
+			respond @noKey "Clean titles are not configured" 404
+
+			# Only for whoever is logged in to qBittorrent: it answers 403
+			# otherwise, and forward_auth passes that on. Same header
+			# rewrites as for /api/ above.
+			forward_auth {$QBT_URL} {
+				uri /api/v2/app/version
+				header_up Host {upstream_hostport}
+				header_up Origin .+ {$QBT_URL}
+				header_up Referer .+ {$QBT_URL}/
+				header_up -X-Forwarded-Host
+			}
+
+			rewrite * /v1beta/models/{$GEMINI_MODEL}:generateContent
+			reverse_proxy https://generativelanguage.googleapis.com {
+				header_up Host {upstream_hostport}
+				# A runtime placeholder: the key stays out of Caddy's config.
+				header_up x-goog-api-key {env.GEMINI_API_KEY}
+				# Nothing of ours goes to Google, qBittorrent's session cookie
+				# least of all.
+				header_up -Cookie
+				header_up -Origin
+				header_up -Referer
+				header_up -X-Forwarded-For
+				header_up -X-Forwarded-Host
+				header_up -X-Forwarded-Proto
+			}
 		}
 	}
 

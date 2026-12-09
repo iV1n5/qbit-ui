@@ -14,10 +14,12 @@ import { cn } from "@/lib/utils"
  */
 export function TorrentList({
   torrents,
+  titleOf,
   onSelect,
   onChanged,
 }: {
   torrents: Torrent[]
+  titleOf: (t: Torrent) => string
   onSelect: (hash: string) => void
   /** Called after a deletion, to refresh the list. */
   onChanged: () => void
@@ -45,7 +47,7 @@ export function TorrentList({
                   className="flex w-full flex-col gap-2 px-4 py-3 text-left active:bg-muted"
                 >
                   <span className="flex items-start justify-between gap-3 text-sm">
-                    <span className="line-clamp-2 wrap-anywhere">{t.name}</span>
+                    <span className="line-clamp-2 wrap-anywhere">{titleOf(t)}</span>
                     <span className={cn("shrink-0 tabular-nums", colors.text)}>
                       {etaLabel(t)}
                     </span>

@@ -31,6 +31,34 @@ Each state has a color, used for progress bars, the mobile ETA and the
 desktop state dot: green downloading, orange waiting (stalled, queued,
 metadata, checking, moving), blue finished, gray paused, red error.
 
+### Clean titles
+
+Torrents in the categories "Movies" and "TV Shows", and their subcategories
+("Movies/4K"), show a clean title instead of the release name, in the list
+and in the table (the table sorts by it; its tooltip has the full name). The
+details, the delete confirmations and Remove completed keep the full name.
+
+- Movies: "Title (Year)", e.g. "Blade Runner 2049 (2017)".
+- TV: "Show S02E01", "Show S02E01–E03", "Show S02" (a season),
+  "Show S01–S05", "Show 2024-03-15" (a daily show). A year after the show's
+  name stays: "Doctor Who (2005) S01E01".
+- Anything else (not a movie or a show, or unclear): the name unchanged.
+
+Release names vary too much for fixed rules, so Gemini writes the titles
+(`gemini-flash-lite-latest` by default; structured JSON output, temperature
+0). The names missing a title go in one request, 50 at most, one request at
+a time; the answers are kept in localStorage (release name → title, only for
+the torrents still in the list), so each name is asked for once. Until the
+title arrives, and whenever Gemini fails, the release name shows. On a
+failure it tries again after a minute; on 400 or 404 (no key) not until a
+reload.
+
+The browser never sees the API key: it posts to `/ai/titles`, and the proxy
+forwards that to Gemini's `generateContent` with the key and the model.
+Caddy does it only for a browser logged in to qBittorrent (`forward_auth` on
+`app/version`), and sends Google neither the session cookie nor our
+addresses. Without `GEMINI_API_KEY` the route answers 404.
+
 ### Actions
 
 Start or Pause (whichever applies; Pause calls `torrents/stop`, named Pause

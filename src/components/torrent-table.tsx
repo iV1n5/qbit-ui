@@ -22,27 +22,30 @@ import {
 } from "@/lib/format"
 import { etaLabel, stateColors, stateOrder } from "@/lib/torrents"
 
+/** A torrent with the name to show for it. */
+type Row = Torrent & { title: string }
+
 interface Column {
   title: string
   /** Applied to the header and the cells. */
   className?: string
   /** The first click sorts descending: biggest first. */
   descFirst?: boolean
-  compare: (a: Torrent, b: Torrent) => number
-  cell: (t: Torrent) => ReactNode
+  compare: (a: Row, b: Row) => number
+  cell: (t: Row) => ReactNode
 }
 
 const collator = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",
 })
-const byText = (get: (t: Torrent) => string) => (a: Torrent, b: Torrent) =>
+const byText = (get: (t: Row) => string) => (a: Row, b: Row) =>
   collator.compare(get(a), get(b))
-const byNumber = (get: (t: Torrent) => number) => (a: Torrent, b: Torrent) =>
+const byNumber = (get: (t: Row) => number) => (a: Row, b: Row) =>
   get(a) - get(b)
 // Connected peers first, then the swarm size, like the official WebUI.
 const byPeers =
-  (get: (t: Torrent) => [number, number]) => (a: Torrent, b: Torrent) => {
+  (get: (t: Row) => [number, number]) => (a: Row, b: Row) => {
     const [a1, a2] = get(a)
     const [b1, b2] = get(b)
     return a1 - b1 || a2 - b2
@@ -57,11 +60,12 @@ const COLUMNS = {
     title: "Name",
     // Takes the free width, and truncates instead of widening the table.
     className: "w-full max-w-0",
-    compare: byText((t) => t.name),
-    // A button for the keyboard; its click bubbles to the row.
+    compare: byText((t) => t.title),
+    // A button for the keyboard; its click bubbles to the row. The tooltip
+    // has the full name.
     cell: (t) => (
       <button type="button" className="block w-full truncate text-left" title={t.name}>
-        {t.name}
+        {t.title}
       </button>
     ),
   },
@@ -158,23 +162,24 @@ const COLUMN_KEYS = Object.keys(COLUMNS) as ColumnKey[]
  */
 export function TorrentTable({
   torrents,
+  titleOf,
   onSelect,
   onChanged,
 }: {
   torrents: Torrent[]
+  titleOf: (t: Torrent) => string
   onSelect: (hash: string) => void
   onChanged: () => void
 }) {
   const [sort, setSort] = useState<{ key: ColumnKey; desc: boolean }>()
 
   const rows = useMemo(() => {
-    if (!sort) return torrents
+    const named = torrents.map((t) => ({ ...t, title: titleOf(t) }))
+    if (!sort) return named
     const { compare } = COLUMNS[sort.key]
     // sort() is stable: ties keep the default order.
-    return [...torrents].sort((a, b) =>
-      sort.desc ? compare(b, a) : compare(a, b)
-    )
-  }, [torrents, sort])
+    return named.sort((a, b) => (sort.desc ? compare(b, a) : compare(a, b)))
+  }, [torrents, titleOf, sort])
 
   // Clicking a header cycles: one direction, the other, back to default.
   function toggleSort(key: ColumnKey) {

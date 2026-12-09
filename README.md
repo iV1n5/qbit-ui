@@ -5,7 +5,8 @@ A small, mobile-first web UI for [qBittorrent](https://www.qbittorrent.org/)
 pause or delete them, choose which of their files to download, and add new
 ones to a category (or a subfolder of it), from a search with qBittorrent's
 plugins (one result or several at once, choosing their files by type) or from
-a magnet link. Settings and everything else stay in the official WebUI.
+a magnet link. Movies and TV shows can get clean titles, written by Gemini.
+Settings and everything else stay in the official WebUI.
 
 It is a personal project, built with React, TypeScript, Vite, Tailwind CSS and
 shadcn/ui. The UI talks to the qBittorrent WebAPI through a same-origin proxy:
@@ -45,6 +46,27 @@ On https or localhost the UI reads the link from the clipboard, so there is
 nothing to paste. Over plain http, the default of the deployment below,
 browsers give pages no access to the clipboard.
 
+## Clean titles
+
+Torrents in the categories "Movies" and "TV Shows" (and their subcategories)
+can show a clean title in the list and the table instead of the release
+name: `Blade.Runner.2049.2017.2160p.UHD.BluRay.x265-GROUP` becomes
+"Blade Runner 2049 (2017)", `Doctor.Who.2005.S01E01.Rose.1080p.BluRay.x264`
+becomes "Doctor Who (2005) S01E01". The details keep the full name. The two
+category names are in `src/hooks/use-titles.ts`.
+
+Google's Gemini writes the titles, so it needs an API key (from Google AI
+Studio) and internet access, and the names of those torrents are sent to
+Google. Each name is asked for once and remembered by the browser; until its
+title arrives, or if Gemini can't be reached, the release name shows.
+Without a key, nothing changes.
+
+The key stays on the server: the UI posts to `/ai/titles`, and the proxy
+(Vite in development, Caddy in the image) forwards that to Gemini, adding the
+key. Caddy forwards it only for a browser logged in to qBittorrent. Set
+`GEMINI_API_KEY` in `.env.local` for development, in `.env` for Docker (see
+below).
+
 ## Development
 
 Needs Node (current LTS) and a qBittorrent with the WebUI enabled.
@@ -57,7 +79,9 @@ npm run dev
 
 Open http://localhost:5173 and log in with your qBittorrent WebUI credentials.
 The dev server proxies `/api/` to `QBT_URL`, taken from the environment or from
-`.env.local` (not committed; default `http://localhost:8080`).
+`.env.local` (not committed; default `http://localhost:8080`). For
+[clean titles](#clean-titles), add `GEMINI_API_KEY=<key>` there too: without
+the `VITE_` prefix, so that it stays out of the code sent to the browser.
 
 Other scripts:
 
@@ -82,13 +106,15 @@ change that). Run the same command again after updating the code.
 
 Optional settings, in a `.env` file next to `compose.yaml`:
 
-| Variable         | Default                   | Meaning                                |
-| ---------------- | ------------------------- | -------------------------------------- |
-| `QBIT_UI_PORT`   | `8457`                    | Port of the UI on the host             |
-| `QBT_URL`        | `http://gluetun:8456`     | qBittorrent as seen from the container |
-| `QBT_NETWORK`    | `qbittorrent-vpn_default` | Docker network shared with qBittorrent |
-| `QBIT_UI_SCHEME` | `http`                    | `https` to serve the UI over https     |
-| `QBIT_UI_CERTS`  | `./certs`                 | Directory with the certificate and key |
+| Variable         | Default                    | Meaning                                |
+| ---------------- | -------------------------- | -------------------------------------- |
+| `QBIT_UI_PORT`   | `8457`                     | Port of the UI on the host             |
+| `QBT_URL`        | `http://gluetun:8456`      | qBittorrent as seen from the container |
+| `QBT_NETWORK`    | `qbittorrent-vpn_default`  | Docker network shared with qBittorrent |
+| `QBIT_UI_SCHEME` | `http`                     | `https` to serve the UI over https     |
+| `QBIT_UI_CERTS`  | `./certs`                  | Directory with the certificate and key |
+| `GEMINI_API_KEY` | (none)                     | Gemini API key, for clean titles       |
+| `GEMINI_MODEL`   | `gemini-flash-lite-latest` | Gemini model that writes them          |
 
 `docker network ls` shows the network names.
 

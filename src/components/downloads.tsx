@@ -13,10 +13,13 @@ import { compareDefault } from "@/lib/torrents"
  */
 export function Downloads({
   torrents,
+  titleOf,
   loading,
   onChanged,
 }: {
   torrents: Torrent[]
+  /** What to show as a torrent's name in the list and the table. */
+  titleOf: (t: Torrent) => string
   loading: boolean
   /** Called after an action on a torrent, to refresh the data. */
   onChanged: () => void
@@ -50,10 +53,20 @@ export function Downloads({
   return (
     <>
       <div className="md:hidden">
-        <TorrentList torrents={sorted} onSelect={select} onChanged={onChanged} />
+        <TorrentList
+          torrents={sorted}
+          titleOf={titleOf}
+          onSelect={select}
+          onChanged={onChanged}
+        />
       </div>
       <div className="hidden md:block">
-        <TorrentTable torrents={sorted} onSelect={select} onChanged={onChanged} />
+        <TorrentTable
+          torrents={sorted}
+          titleOf={titleOf}
+          onSelect={select}
+          onChanged={onChanged}
+        />
       </div>
       <TorrentDrawer
         torrent={selected}

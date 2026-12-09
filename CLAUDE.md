@@ -71,9 +71,9 @@ src/
 public/             manifest, icons
 docs/SPEC.md        functional spec
 docs/screenshots/   README images, taken on example data (never the owner's torrents)
-vite.config.ts      includes the dev proxy for /api
+vite.config.ts      includes the dev proxy for /api and /ai/titles
 Dockerfile          production image: Node build stage, then Caddy
-Caddyfile           production server: dist/ + the /api proxy
+Caddyfile           production server: dist/ + the /api and /ai/titles proxies
 compose.yaml        runs the image on the NUC
 ```
 
@@ -110,6 +110,20 @@ compose.yaml        runs the image on the NUC
 - When an endpoint's behaviour is unclear, check how the official WebUI of 5.3
   does it (qBittorrent repo, `src/webui/www/private/scripts/`), and the WebAPI
   docs in the qBittorrent wiki. Prefer that over guessing.
+
+## Gemini (clean titles)
+
+- Torrents in "Movies" and "TV Shows" get a clean title from Gemini (spec:
+  Downloads → Clean titles). The owner chose an LLM over fixed rules, and
+  accepts sending those names to Google: don't reopen that.
+- The API key never reaches the browser: `GEMINI_API_KEY` (no `VITE_`
+  prefix) is read by the proxies, which forward `POST /ai/titles` to
+  `generateContent` adding `x-goog-api-key`. Caddy does it only after
+  `forward_auth` to qBittorrent, and strips Cookie, Origin, Referer and
+  X-Forwarded-*.
+- The prompt and the request are in `src/api/titles.ts`; the categories,
+  batching and the localStorage cache in `src/hooks/use-titles.ts`. Bump the
+  cache key's version when the prompt changes.
 
 ## Development
 

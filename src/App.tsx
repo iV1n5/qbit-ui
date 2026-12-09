@@ -14,10 +14,12 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { useMainData } from "@/hooks/use-main-data"
+import { useTitles } from "@/hooks/use-titles"
 
 function App() {
   const { status, torrents, serverState, error, pollNow, restart } =
     useMainData()
+  const titleOf = useTitles(torrents)
   const [view, setView] = useState<View>("downloads")
   // Mounted at the first visit, then only hidden: the last search survives a
   // look at the downloads. qBittorrent deletes it on a new search or when
@@ -82,6 +84,7 @@ function App() {
         {view === "downloads" && (
           <Downloads
             torrents={torrents}
+            titleOf={titleOf}
             loading={status === "loading"}
             onChanged={pollNow}
           />
