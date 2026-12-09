@@ -37,6 +37,8 @@ Torrents in the categories "Movies" and "TV Shows", and their subcategories
 ("Movies/4K"), show a clean title instead of the release name, in the list
 and in the table (the table sorts by it; its tooltip has the full name). The
 details, the delete confirmations and Remove completed keep the full name.
+Case, spaces, hyphens and underscores in the category don't count, so
+"movies" and "tvshows" qualify too.
 
 - Movies: "Title (Year)", e.g. "Blade Runner 2049 (2017)".
 - TV: "Show S02E01", "Show S02E01–E03", "Show S02" (a season),

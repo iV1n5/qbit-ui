@@ -113,8 +113,9 @@ compose.yaml        runs the image on the NUC
 
 ## Gemini (clean titles)
 
-- Torrents in "Movies" and "TV Shows" get a clean title from Gemini (spec:
-  Downloads → Clean titles). The owner chose an LLM over fixed rules, and
+- Torrents in "Movies" and "TV Shows" (also "movies", "tvshows": case,
+  spaces, hyphens and underscores are ignored) get a clean title from
+  Gemini (spec: Downloads → Clean titles). The owner chose an LLM over fixed rules, and
   accepts sending those names to Google: don't reopen that.
 - The API key never reaches the browser: `GEMINI_API_KEY` (no `VITE_`
   prefix) is read by the proxies, which forward `POST /ai/titles` to

@@ -48,8 +48,9 @@ browsers give pages no access to the clipboard.
 
 ## Clean titles
 
-Torrents in the categories "Movies" and "TV Shows" (and their subcategories)
-can show a clean title in the list and the table instead of the release
+Torrents in the categories "Movies" and "TV Shows" (and their subcategories;
+case, spaces, hyphens and underscores don't count, so "movies" and "tvshows"
+too) can show a clean title in the list and the table instead of the release
 name: `Blade.Runner.2049.2017.2160p.UHD.BluRay.x265-GROUP` becomes
 "Blade Runner 2049 (2017)", `Doctor.Who.2005.S01E01.Rose.1080p.BluRay.x264`
 becomes "Doctor Who (2005) S01E01". The details keep the full name. The two

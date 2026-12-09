@@ -9,14 +9,16 @@ import {
 import type { Torrent } from "@/api/types"
 
 // The categories whose torrents get a clean title, and their subcategories
-// ("Movies/4K").
+// ("Movies/4K"). Case, spaces, hyphens and underscores don't count: "Movies"
+// and "movies", "TV Shows" and "tvshows" are the same.
 const MEDIA_CATEGORIES: Partial<Record<string, MediaKind>> = {
-  Movies: "movie",
-  "TV Shows": "tv",
+  movies: "movie",
+  tvshows: "tv",
 }
 
 function mediaKind(category: string) {
-  return MEDIA_CATEGORIES[category.split("/")[0]]
+  const top = category.split("/")[0].toLowerCase().replace(/[\s_-]/g, "")
+  return MEDIA_CATEGORIES[top]
 }
 
 // Release name → title, so that each name is asked for once. A convenience,
@@ -48,7 +50,7 @@ function writeTitles(titles: Titles) {
 }
 
 /**
- * Clean titles for the torrents in the Movies and TV Shows categories, from
+ * Clean titles for the torrents in the movies and TV shows categories, from
  * Gemini (see api/titles.ts). Returns what to show for a torrent: its title,
  * or its name until the title arrives, if it never does, and for the other
  * categories.
