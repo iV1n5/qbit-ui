@@ -149,3 +149,12 @@ publicly trusted CAs). On an iPhone, the root CA also needs full trust in
 Settings → General → About → Certificate Trust Settings.
 
 On renewal, replace the two files and run `docker compose restart qbit-ui`.
+
+## License
+
+Copyright (C) 2026 iV1n5
+
+qbit-ui is free software, licensed under the [GNU Affero General Public
+License](LICENSE), version 3 or, at your option, any later version
+(`AGPL-3.0-or-later`). It comes with no warranty. If you let others use a
+modified version over a network, you must offer them its source code.
