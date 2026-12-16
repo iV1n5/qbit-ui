@@ -41,9 +41,10 @@ Case, spaces, hyphens and underscores in the category don't count, so
 "movies" and "tvshows" qualify too.
 
 - Movies: "Title (Year)", e.g. "Blade Runner 2049 (2017)".
-- TV: "Show S02E01", "Show S02E01–E03", "Show S02" (a season),
-  "Show S01–S05", "Show 2024-03-15" (a daily show). A year after the show's
-  name stays: "Doctor Who (2005) S01E01".
+- TV: "Show s02e01", "Show s02e01–e03", "Show s02" (a season),
+  "Show s01–s05", "Show 2024-03-15" (a daily show). A year after the show's
+  name stays: "Doctor Who (2005) s01e01". Gemini writes the code in
+  capitals, as release names do; the UI lowers it.
 - Anything else (not a movie or a show, or unclear): the name unchanged.
 
 Release names vary too much for fixed rules, so Gemini writes the titles

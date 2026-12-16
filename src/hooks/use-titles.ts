@@ -21,6 +21,15 @@ function mediaKind(category: string) {
   return MEDIA_CATEGORIES[top]
 }
 
+// The season and episode code that ends a TV title: "S02E01", "S05E14–E15",
+// "S01–S05". Gemini writes it in capitals, as release names do; the list
+// shows it in lowercase ("Show s02e01").
+const EPISODE_CODE = /(?<=\s)S\d{2,}[SE\d–-]*$/
+
+function lowerEpisodeCode(title: string) {
+  return title.replace(EPISODE_CODE, (code) => code.toLowerCase())
+}
+
 // Release name → title, so that each name is asked for once. A convenience,
 // not a credential: localStorage is fine. Change the version when the prompt
 // changes, to ask again.
@@ -111,7 +120,12 @@ export function useTitles(torrents: Torrent[]) {
   }, [missing, attempt])
 
   return useCallback(
-    (t: Torrent) => (mediaKind(t.category) && titles[t.name]) || t.name,
+    (t: Torrent) => {
+      const kind = mediaKind(t.category)
+      const title = kind && titles[t.name]
+      if (!title) return t.name
+      return kind === "tv" ? lowerEpisodeCode(title) : title
+    },
     [titles]
   )
 }
