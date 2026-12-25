@@ -137,10 +137,20 @@ removed. Before the metadata arrives the list is empty, and says so.
 - Poll `GET /api/v2/search/results?id=..&offset=..` every ~1 s, appending new
   results, until its `status` says `Stopped`. Show a spinner while running
   and a "Stop" button (`search/stop`).
+- **Seasons and partial episodes**: sites match whole words, so "s01" or
+  "s01e0" would not find "s01e01". Such a word (two-digit season, anywhere in
+  the text) becomes several searches: "s01" itself, for the season packs, and
+  "s01e01" to "s01e29"; "s01e0" → e01 to e09; "s01e1" → e10 to e19, and so
+  on. Longer seasons are ignored on purpose. Three run at a time
+  (qBittorrent refuses a sixth with a 409, and the official WebUI's count
+  too; on a 409 the rest wait for ours to end), the plain season first. The
+  results go in one list, without duplicates (same `fileUrl`), with "3 of 30"
+  while searching. Stop drops the waiting ones too.
+- Each search is deleted from qBittorrent as soon as its results are here.
 - Leaving the view keeps the search (query and results) for when you come
-  back, also after an Add. When starting a new search: `search/stop` +
-  `search/delete` for the old id (qBittorrent keeps searches, even across
-  restarts). When the page itself goes away: `search/delete` by beacon.
+  back, also after an Add. When starting a new search: `search/delete`
+  for the old ids, which stops them too (qBittorrent keeps searches, even
+  across restarts). When the page itself goes away: `search/delete` by beacon.
 - Results list: name, size, seeders (sorted by seeders, descending).
   Desktop: also leechers and source site.
 - Tap a result → confirmation (section 3).

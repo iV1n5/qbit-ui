@@ -158,7 +158,11 @@ export function SearchView({ onAdded }: { onAdded: () => void }) {
           {search.status === "running" && (
             <>
               <LoaderCircle className="size-4 shrink-0 animate-spin" />
-              Searching…{count > 0 && ` ${count} results`}
+              Searching…
+              {/* A season or a partial episode takes many searches. */}
+              {search.total > 1 &&
+                ` ${search.finished} of ${search.total}${count > 0 ? " ·" : ""}`}
+              {count > 0 && ` ${count} results`}
             </>
           )}
           {search.status === "done" &&

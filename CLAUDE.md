@@ -102,10 +102,10 @@ compose.yaml        runs the image on the NUC
 - Search results are added like the 5.3 WebUI does: `torrents/add` with
   `urls=<fileUrl>` and `downloader=<engineName>` (the plugin fetches .torrent
   URLs that need it). Search jobs stay in qBittorrent, even across restarts,
-  until `search/delete`. To choose files before adding, `torrents/fetchMetadata`
-  (same `downloader`; 202 = ask again) and then `filePriorities` in
-  `torrents/add`, which qBittorrent refuses (400) unless the metadata was
-  fetched first.
+  until `search/delete`; at most 5 run at once (409 beyond). To choose files
+  before adding, `torrents/fetchMetadata` (same `downloader`; 202 = ask again)
+  and then `filePriorities` in `torrents/add`, which qBittorrent refuses (400)
+  unless the metadata was fetched first.
 - Send paths typed by the user or read from the disk in a POST, also to
   endpoints that only read (`app/getDirectoryContent`): in a GET query 5.3
   turns `%2B` into a space, so a "+" in a folder name is lost.

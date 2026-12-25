@@ -21,6 +21,32 @@ export function sourceOfResult(r: SearchResult): TorrentSource {
   }
 }
 
+// Longer seasons are too rare to be worth more searches.
+const LAST_EPISODE = 29
+
+/**
+ * The searches a pattern stands for. Sites match whole words, so "s01" or
+ * "s01e0" don't find "s01e01": a season becomes itself (for the season packs)
+ * and its episodes 01 to 29, and an episode missing its last digit becomes
+ * the ten it can be ("s01e1" → e10 to e19). Anything else is searched as is.
+ */
+export function expandPattern(pattern: string) {
+  const match = /(^|\s)(s\d\d)(?:(e)(\d?))?(?=\s|$)/i.exec(pattern)
+  if (!match) return [pattern]
+  const [found, space, season, e = "e", tens] = match
+  const before = pattern.slice(0, match.index) + space + season
+  const after = pattern.slice(match.index + found.length)
+
+  const first = tens ? Number(tens) * 10 : 0
+  const last = tens ? first + 9 : LAST_EPISODE
+  const patterns = tens ? [] : [before + after]
+  // There is no episode 00 to look for.
+  for (let n = Math.max(first, 1); n <= last; n++) {
+    patterns.push(`${before}${e}${String(n).padStart(2, "0")}${after}`)
+  }
+  return patterns
+}
+
 // Plugins send -1 for what the site doesn't say.
 export function resultSize(r: SearchResult) {
   return r.fileSize >= 0 ? formatBytes(r.fileSize) : "?"
