@@ -15,19 +15,21 @@ the system.
 
 ## Screenshots
 
-The torrents shown are example data: open movies, Linux images and public
-domain films.
+The torrents shown are example data: open movies, Linux images, public domain
+films and a freely shared TV series.
 
-On a phone: the list, colored by state (swipe a row left to delete it), and a
-torrent's details in a bottom sheet.
+On a phone: the list, colored by state (swipe a row left to delete it), a
+torrent's details in a bottom sheet, and a search for a whole season.
 
 <p>
-  <img src="docs/screenshots/mobile-list.png" alt="Downloads list on a phone" width="380">
-  <img src="docs/screenshots/mobile-detail.png" alt="A torrent's details on a phone" width="380">
+  <img src="docs/screenshots/mobile-list.png" alt="Downloads list on a phone" width="270">
+  <img src="docs/screenshots/mobile-detail.png" alt="A torrent's details on a phone" width="270">
+  <img src="docs/screenshots/mobile-search.png" alt="Searching for a season on a phone" width="270">
 </p>
 
-On a desktop: the sortable table, a torrent's details with its pieces and
-files, and adding a search result with a category.
+On a desktop: the sortable table (the broom removes the completed torrents
+from the list), a torrent's details with its pieces and files, and adding a
+search result to a category, in one of the folders it already has.
 
 ![Downloads table on a desktop](docs/screenshots/desktop-list.png)
 
@@ -36,11 +38,36 @@ files, and adding a search result with a category.
   <img src="docs/screenshots/add-torrent.png" alt="Adding a search result" width="440">
 </p>
 
+## Search
+
+A search asks every plugin enabled in qBittorrent. Pick a result to add it, or
+use "Select" to add several at once, choosing their files by type.
+
+Most sites match whole words, so "s01" alone would miss "s01e01". A season or
+an unfinished episode number is therefore searched episode by episode:
+
+| Typed        | Searched                                          |
+| ------------ | ------------------------------------------------- |
+| `show s01`   | `show s01` (season packs), `show s01e01` to `e29` |
+| `show s01e0` | `show s01e01` to `e09`                            |
+| `show s01e1` | `show s01e10` to `e19`, and so on                 |
+
+The results come in one list, without duplicates. qBittorrent runs at most
+five searches at once and the UI uses three of them, so a whole season takes a
+while: "Stop" keeps what has been found so far.
+
+## Folders
+
+A torrent goes to the folder of its category, or to a subfolder of it. The
+"Subfolder" field suggests the folders already on the disk, at any depth
+("Show/Season 1"), and "Saved to" says when the one typed is new: qBittorrent
+creates it.
+
 ## Magnet links
 
 The magnet button in the header adds a magnet link, with the same choice of
-category and files as a search result. Paste the link in the dialog and it
-moves on by itself.
+category, subfolder and files as a search result. Paste the link in the dialog
+and it moves on by itself.
 
 On https or localhost the UI reads the link from the clipboard, so there is
 nothing to paste. Over plain http, the default of the deployment below,
