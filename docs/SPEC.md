@@ -183,6 +183,14 @@ removed. Before the metadata arrives the list is empty, and says so.
   qBittorrent 5.3 does: a relative `savePath` is inside the default save
   path, and a subcategory without one ("Films/HD") is a subfolder of its
   parent's folder.
+- **Existing folders**: the subfolder field suggests the folders already in
+  the category's one (`app/getDirectoryContent`, `mode=dirs`), on a tap or
+  with its arrow button, narrowed while typing (any part of the name, case
+  ignored). Once the text is the name of a folder, or ends with "/", it
+  suggests the folders inside that one. The text stays free: when the folder
+  doesn't exist, "Saved to" adds "(new folder)", so that a typo shows. The
+  list is what is on the disk, so it includes the folders of the torrents
+  themselves. If it can't be read there are no suggestions, and no error.
 - Remember the last category used (localStorage is fine for this; it is a
   convenience, not a credential). Not the subfolder.
 - "Add" → `POST /api/v2/torrents/add` with `urls=<fileUrl>`,

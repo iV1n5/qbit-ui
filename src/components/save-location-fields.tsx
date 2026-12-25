@@ -1,9 +1,18 @@
-import { Input } from "@/components/ui/input"
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+} from "@/components/ui/autocomplete"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { SaveLocation } from "@/hooks/use-save-location"
 
-/** Category and subfolder pickers, and the folder they lead to. */
+/**
+ * Category and subfolder pickers, and the folder they lead to. The subfolder
+ * is free text, completed with the folders that already exist.
+ */
 export function SaveLocationFields({ location }: { location: SaveLocation }) {
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-2">
@@ -22,17 +31,32 @@ export function SaveLocationFields({ location }: { location: SaveLocation }) {
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <Input
-        id="add-subfolder"
-        placeholder="None"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
+      <Autocomplete
+        items={location.suggestions}
+        mode="none" // The suggestions come already filtered.
+        openOnInputClick
         value={location.subfolder}
-        onChange={(e) => location.setSubfolder(e.target.value)}
-        aria-invalid={location.invalid || undefined}
-        aria-describedby="add-save-path"
-      />
+        onValueChange={location.setSubfolder}
+      >
+        <AutocompleteInput
+          id="add-subfolder"
+          triggerLabel="Show existing folders"
+          placeholder="None"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-invalid={location.invalid || undefined}
+          aria-describedby="add-save-path"
+        />
+        <AutocompleteContent>
+          <AutocompleteList>
+            {(folder: string) => (
+              <AutocompleteItem key={folder} value={folder}>
+                {folder}
+              </AutocompleteItem>
+            )}
+          </AutocompleteList>
+        </AutocompleteContent>
+      </Autocomplete>
       <p id="add-save-path" className="col-span-2 text-sm text-muted-foreground">
         {location.invalid ? (
           <span className="text-destructive">
@@ -45,6 +69,7 @@ export function SaveLocationFields({ location }: { location: SaveLocation }) {
               <span className="wrap-anywhere text-foreground">
                 {location.path}
               </span>
+              {location.isNew && " (new folder)"}
             </>
           )
         )}

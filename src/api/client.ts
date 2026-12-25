@@ -181,6 +181,25 @@ export async function getDefaultSavePath() {
   return (await getJson<{ save_path: string }>("app/preferences")).save_path
 }
 
+/**
+ * The names of the folders directly inside `path` (absolute, on qBittorrent's
+ * machine), in no order; none if it doesn't exist. A POST, though it only
+ * reads: in a GET, qBittorrent 5.3 takes a "+" in the path for a space.
+ */
+export async function getFolders(path: string) {
+  try {
+    const res = await post("app/getDirectoryContent", {
+      dirPath: path,
+      mode: "dirs",
+    })
+    const paths = (await res.json()) as string[]
+    return paths.map((p) => p.slice(p.lastIndexOf("/") + 1))
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return []
+    throw err
+  }
+}
+
 export function getSearchPlugins() {
   return getJson<SearchPlugin[]>("search/plugins")
 }

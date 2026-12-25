@@ -40,6 +40,23 @@ export function cleanSubfolder(text: string) {
   return parts.join("/")
 }
 
+/**
+ * What is being typed in a subfolder field: "Films/No" → the name "No" inside
+ * "Films". `parent` is undefined where cleanSubfolder is.
+ */
+export function splitSubfolder(text: string) {
+  const start = text.lastIndexOf("/") + 1
+  return {
+    parent: cleanSubfolder(text.slice(0, start)),
+    name: text.slice(start).trim(),
+  }
+}
+
+/** `path` inside `base`; either may be "" (`base` itself, or just `path`). */
+export function joinSubfolder(base: string, path: string) {
+  return base && path ? joinPath(base, path) : base || path
+}
+
 export function joinPath(base: string, path: string) {
   return `${base.replace(/[\\/]+$/, "")}/${path}`
 }
